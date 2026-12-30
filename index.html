@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#176b55">
+<title>Dino Sempoa — 3 Paket + Baca Cepat 1-99 (Suara)</title>
+<style>
+:root{
+  --green:#176b55;--green-dark:#0e4f3e;--mint:#dff6e9;--mint-soft:#effaf4;
+  --yellow:#ffd66b;--yellow-dark:#d99e1a;--cream:#fffdf7;--ink:#23313f;
+  --muted:#64748b;--red:#e5484d;--blue:#2563eb;--purple:#7c3aed;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#e7f8ed,#edf5ff 55%,#fff6e3)}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:12px 12px 28px;display:flex;flex-direction:column}
+.hidden{display:none!important}
+
+/* Fullscreen Play Mode (no scroll needed on mobile) */
+body.play-lock{overflow:hidden;height:100dvh;height:100vh}
+body.play-lock .app{height:100dvh;height:100vh;min-height:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+body.play-lock .topbar{margin-bottom:4px;flex-shrink:0}
+body.play-lock .logo{width:34px;height:34px;font-size:20px;border-radius:10px}
+body.play-lock .brand h1{font-size:15px}
+body.play-lock .brand small{display:none}
+body.play-lock .icon-btn{padding:6px 10px;min-height:34px;font-size:13px}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 3px 0 #c9e3d4}
+.brand h1{margin:0;font-size:18px;color:var(--green);line-height:1.1}
+.brand small{color:var(--muted);font-size:11px;font-weight:700}
+.icon-btn{background:#fff;border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;color:var(--green);box-shadow:0 3px 0 #d5e6dc;min-height:40px}
+.icon-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #d5e6dc}
+
+/* Hero */
+.hero{background:linear-gradient(125deg,#176b55,#249672);color:#fff;border-radius:20px;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 0 #bfdfd0;margin-bottom:14px}
+.hero .dino{font-size:48px;line-height:1}
+.hero h2{margin:0 0 4px;font-size:18px}
+.hero p{margin:0;font-size:12.5px;opacity:.92;line-height:1.35}
+
+/* Timer Mode Switch */
+.mode-box{background:#fff;border-radius:16px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 0 #d8e8df;margin-bottom:12px}
+.mode-box strong{font-size:13px;display:block;color:var(--green)}
+.mode-box small{font-size:11px;color:var(--muted)}
+.switch{position:relative;display:inline-block;width:52px;height:28px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;height:22px;width:22px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.switch input:checked + .slider{background:var(--green)}
+.switch input:checked + .slider:before{transform:translateX(24px)}
+
+/* Menu Cards */
+.sec-title{font-size:13px;font-weight:800;color:#3d5c50;text-transform:uppercase;letter-spacing:.4px;margin:10px 4px 8px}
+.pack-grid{display:flex;flex-direction:column;gap:10px}
+.pack-card{background:#fff;border-radius:18px;padding:14px;text-align:left;box-shadow:0 5px 0 #d6e6dc;display:flex;align-items:center;gap:12px;transition:transform .1s}
+.pack-card:active{transform:scale(.98)}
+.pack-card.flash{background:linear-gradient(125deg,#fffaf0,#fff1cc);box-shadow:0 5px 0 #e6cfa0;border:2px solid #f6cf6e}
+.pack-icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex-shrink:0;background:var(--mint-soft)}
+.pack-card.flash .pack-icon{background:#fff}
+.pack-info{flex:1;min-width:0}
+.pack-info strong{display:block;font-size:15px;color:var(--ink)}
+.pack-info small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.pack-badge{font-size:11px;font-weight:800;color:var(--green);background:var(--mint);padding:4px 8px;border-radius:999px;display:inline-block;margin-top:5px}
+.pack-card.flash .pack-badge{background:#ffe59e;color:#7a4f00}
+
+/* Play Screen - Flex Fit Fullscreen */
+#screen-play{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.play-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;flex-shrink:0}
+.timer-pill{background:#fff;border-radius:999px;padding:5px 12px;font-weight:900;font-size:15px;color:var(--green);box-shadow:0 3px 0 #d5e6dc;font-variant-numeric:tabular-nums}
+.timer-pill.warn{color:var(--red);background:#fff1f2}
+.prog-wrap{background:#e2eee6;height:7px;border-radius:999px;overflow:hidden;margin-bottom:4px;flex-shrink:0}
+.prog-bar{height:100%;background:linear-gradient(90deg,#f5bd45,#22a07a);width:0;transition:width .2s}
+.meta-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px;padding:0 2px;flex-shrink:0}
+
+.question-card{background:var(--cream);border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 #d6e6dc;text-align:center;margin-bottom:8px;border:2px solid #e4f0e8;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.q-num{font-size:11px;font-weight:800;color:var(--green);background:var(--mint);display:inline-block;padding:2px 10px;border-radius:999px;margin-bottom:4px;flex-shrink:0}
+#qVisual{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:0;width:100%}
+.num-col{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(22px,4.2vh,32px);font-weight:900;line-height:1.08;color:var(--ink);font-variant-numeric:tabular-nums;margin:2px 0}
+.num-col .op-neg{color:#d9383a}
+.answer-box{margin:4px auto 0;width:100%;max-width:190px;min-height:44px;border-radius:14px;background:#fff;border:3px solid #cbd5e1;display:grid;place-items:center;font-size:26px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s;flex-shrink:0}
+.answer-box.ok{border-color:#16a34a;background:#ecfdf5;color:#15803d}
+.answer-box.warn{border-color:#f59e0b;background:#fffbeb;color:#b45309}
+.answer-box.bad{border-color:#e5484d;background:#fff1f2;color:#b91c1c}
+
+/* Voice Bar */
+.voice-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;flex-shrink:0}
+.mic-btn{display:inline-flex;align-items:center;gap:6px;background:#eef6ff;color:#1d4ed8;border:2px solid #93c5fd;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800;box-shadow:0 3px 0 #c7dcf5;transition:all .15s}
+.mic-btn.listening{background:#fee2e2;color:#b91c1c;border-color:#f87171;box-shadow:0 3px 0 #fecaca;animation:pulse 1.1s infinite}
+.mic-status{font-size:11.5px;color:var(--muted);font-weight:700;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+/* Flashcard Soroban 1-99 */
+.flash-card-wrap{display:flex;justify-content:center;align-items:center;flex:1;min-height:0;width:100%}
+.flash-card{background:#d4d8dc;border-radius:16px;padding:6px 14px 8px;box-shadow:0 5px 0 #aeb5bc, inset 0 2px 0 rgba(255,255,255,.65);display:inline-flex;flex-direction:column;align-items:center;border:2px solid #b8bec5;max-height:100%}
+.flash-card-top{font-size:9px;font-weight:900;letter-spacing:.8px;color:#b91c1c;background:#fff5d6;border:1.5px solid #f59e0b;border-radius:999px;padding:1px 8px;margin-bottom:4px;flex-shrink:0}
+.flash-card svg{max-height:24vh;width:auto;height:auto;display:block}
+.manik-svg{max-height:16vh;width:auto;height:auto;display:block;margin:0 auto}
+.flash-hint{font-size:11px;color:var(--muted);font-weight:700;margin-top:4px;min-height:16px;flex-shrink:0}
+.flash-hint.warn{color:#b45309}
+.flash-hint.bad{color:#b91c1c}
+.flash-hint.ok{color:#15803d}
+
+/* Numpad - Compact & Always Visible */
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex-shrink:0}
+.key{background:#fff;border-radius:14px;padding:clamp(8px,1.6vh,13px) 0;font-size:clamp(19px,2.8vh,23px);font-weight:900;color:var(--ink);box-shadow:0 3px 0 #cfdcd4;user-select:none}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #cfdcd4}
+.key.del{background:#fff1f2;color:#b91c1c;box-shadow:0 3px 0 #f2c6c9;font-size:clamp(14px,2.1vh,17px)}
+.key.ok{background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-dark);font-size:clamp(17px,2.4vh,21px)}
+
+/* Nav buttons */
+.nav-row{display:flex;gap:6px;margin-top:6px;flex-shrink:0}
+.btn{flex:1;padding:10px;border-radius:12px;font-weight:800;font-size:13px;background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-dark)}
+.btn.sec{background:#edf4ef;color:var(--green);box-shadow:0 3px 0 #cfdfd5}
+.btn:active{transform:translateY(2px)}
+
+/* Result Screen */
+.result-card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 0 #d5e6dc;text-align:center}
+.big-score{font-size:44px;font-weight:900;color:var(--green);margin:4px 0}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat-box{background:var(--mint-soft);border-radius:14px;padding:10px 6px}
+.stat-box strong{display:block;font-size:18px;color:var(--green)}
+.stat-box small{font-size:11px;color:var(--muted);font-weight:700}
+.review-list{text-align:left;max-height:280px;overflow:auto;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.rev-item{padding:8px 12px;border-radius:12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc}
+.rev-item.ok{background:#ecfdf5;color:#166534}
+.rev-item.bad{background:#fff1f2;color:#991b1b}
+.rev-meta{font-size:11px;opacity:.85;display:block;margin-top:2px}
+.filter-row{display:flex;gap:6px;margin-top:10px}
+.filter-btn{flex:1;padding:7px 8px;border-radius:10px;background:#edf4ef;color:var(--green);font-size:12px;font-weight:800}
+.filter-btn.active{background:var(--green);color:#fff}
+
+/* Modal Ready Go */
+.modal-bg{position:fixed;inset:0;background:rgba(15,35,28,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:24px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.modal h3{margin:6px 0;font-size:22px;color:var(--green)}
+.modal p{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.countdown-num{font-size:64px;font-weight:900;color:var(--green);line-height:1.1;margin:8px 0}
+
+/* Grid Nomor */
+.num-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:260px;overflow:auto;margin:10px 0}
+.n-dot{padding:9px 0;border-radius:10px;background:#edf4ef;font-weight:800;font-size:13px;color:var(--ink)}
+.n-dot.done{background:#bbf7d0;color:#14532d}
+.n-dot.cur{background:var(--yellow);color:#422006}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🦖</div>
+      <div>
+        <h1>Dino Sempoa</h1>
+        <small>TC. Pangkalan Kerinci • Bobnas 2026</small>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+  </header>
+
+  <!-- HOME -->
+  <main id="screen-home">
+    <section class="hero">
+      <div class="dino">🦕</div>
+      <div>
+        <h2>Ayo Latihan, Ibrahim!</h2>
+        <p>Pilih paket latihan sempoa atau baca cepat kartu 1–99 pakai suara 🎙️.</p>
+      </div>
+    </section>
+
+    <div class="mode-box">
+      <div>
+        <strong id="timerModeLabel">⏱️ Timer Maju (Stopwatch)</strong>
+        <small id="timerModeSub">Catat berapa lama selesai tanpa tekanan waktu.</small>
+      </div>
+      <label class="switch" aria-label="Ganti mode timer">
+        <input type="checkbox" id="chkCountdown" onchange="updateTimerModeUI()">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="sec-title">Latihan Cepat Visual</div>
+    <div class="pack-grid" style="margin-bottom:12px">
+      <button class="pack-card flash" onclick="prepareStart('flash99')">
+        <div class="pack-icon">🃏</div>
+        <div class="pack-info">
+          <strong>Baca Cepat Kartu Sempoa (1–99)</strong>
+          <small>99 kartu acak • Input Suara 🎙️ + Numpad • Auto-lanjut</small>
+          <span class="pack-badge" id="rec-flash99">⏱️ Rekor: belum ada</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="sec-title">3 Paket Soal Latihan</div>
+    <div class="pack-grid">
+      <button class="pack-card" onclick="prepareStart('set2')">
+        <div class="pack-icon">1️⃣</div>
+        <div class="pack-info">
+          <strong>Paket 1 — SET 2 (80 Soal)</strong>
+          <small>Soal angka 4 bagian • Target 5 menit</small>
+          <span class="pack-badge" id="rec-set2">⏱️ Rekor: belum ada</span>
+        </div>
+      </button>
+      <button class="pack-card" onclick="prepareStart('set3')">
+        <div class="pack-icon">2️⃣</div>
+        <div class="pack-info">
+          <strong>Paket 2 — SET 3 Angka (80 Soal)</strong>
+          <small>Soal angka 4 bagian • Target 5 menit</small>
+          <span class="pack-badge" id="rec-set3">⏱️ Rekor: belum ada</span>
+        </div>
+      </button>
+      <button class="pack-card" onclick="prepareStart('manik3')">
+        <div class="pack-icon">3️⃣</div>
+        <div class="pack-info">
+          <strong>Paket 3 — SET 3 Manik Bergambar</strong>
+          <small>Termasuk koreksi No. 51 &amp; No. 53</small>
+          <span class="pack-badge" id="rec-manik3">⏱️ Rekor: belum ada</span>
+        </div>
+      </button>
+    </div>
+  </main>
+
+  <!-- PLAY (FULLSCREEN FIT) -->
+  <section id="screen-play" class="hidden">
+    <div class="play-head">
+      <button class="icon-btn" onclick="confirmExit()">← Menu</button>
+      <div class="timer-pill" id="timerDisplay">00:00</div>
+      <button class="icon-btn" id="btnNavGrid" onclick="openGrid()">📋</button>
+    </div>
+    <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+    <div class="meta-row">
+      <span id="packLabel">Paket</span>
+      <span id="partLabel">Bagian 1</span>
+    </div>
+
+    <div class="question-card">
+      <div class="q-num" id="qBadge">No. 1 / 80</div>
+      <div id="qVisual"></div>
+      <div class="answer-box" id="answerBox">_</div>
+      <div class="flash-hint hidden" id="flashHint">Sebut angkanya atau ketik — benar auto lanjut!</div>
+    </div>
+
+    <div class="voice-bar" id="voiceBar">
+      <button class="mic-btn" id="btnMic" onclick="toggleVoice()">🎙️ Aktifkan Suara</button>
+      <span class="mic-status" id="micStatus">Siap mendengar</span>
+    </div>
+
+    <div class="numpad">
+      <button class="key" onclick="pressKey('1')">1</button>
+      <button class="key" onclick="pressKey('2')">2</button>
+      <button class="key" onclick="pressKey('3')">3</button>
+      <button class="key" onclick="pressKey('4')">4</button>
+      <button class="key" onclick="pressKey('5')">5</button>
+      <button class="key" onclick="pressKey('6')">6</button>
+      <button class="key" onclick="pressKey('7')">7</button>
+      <button class="key" onclick="pressKey('8')">8</button>
+      <button class="key" onclick="pressKey('9')">9</button>
+      <button class="key del" onclick="pressDel()">⌫ Hapus</button>
+      <button class="key" onclick="pressKey('0')">0</button>
+      <button class="key ok" onclick="submitAnswer()">OK</button>
+    </div>
+
+    <div class="nav-row" id="navRow">
+      <button class="btn sec" onclick="moveQ(-1)">← Sebelumnya</button>
+      <button class="btn" onclick="finishQuiz()">Selesai</button>
+    </div>
+    <div class="nav-row hidden" id="flashActionRow">
+      <button class="btn sec" onclick="pressDel()">⌫ Hapus</button>
+      <button class="btn" onclick="finishQuiz()">Selesai &amp; Report</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" class="hidden">
+    <div class="result-card">
+      <div style="font-size:48px">🏆🦖</div>
+      <h2 id="resTitle" style="margin:4px 0;color:var(--green)">Hebat, Ibrahim!</h2>
+      <div class="big-score" id="resScore">0 / 0</div>
+      <div class="stat-grid">
+        <div class="stat-box"><strong id="resTime">00:00</strong><small>Total Waktu</small></div>
+        <div class="stat-box"><strong id="resOk">0</strong><small>Benar</small></div>
+        <div class="stat-box"><strong id="resBad">0</strong><small>Salah/Kosong</small></div>
+      </div>
+      <div id="partSummary" style="text-align:left;font-size:12.5px;margin-top:8px"></div>
+      <div class="filter-row">
+        <button class="filter-btn active" id="flt-all" onclick="setReviewFilter('all')">Semua</button>
+        <button class="filter-btn" id="flt-ok" onclick="setReviewFilter('ok')">Benar</button>
+        <button class="filter-btn" id="flt-bad" onclick="setReviewFilter('bad')">Salah</button>
+      </div>
+      <div class="review-list" id="reviewList"></div>
+      <div class="nav-row" style="margin-top:14px">
+        <button class="btn sec" onclick="goHome()">Menu Utama</button>
+        <button class="btn" onclick="prepareStart(currentPack)">Ulangi</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL READY GO -->
+<div class="modal-bg hidden" id="modalReady">
+  <div class="modal">
+    <div id="readyPre">
+      <div style="font-size:44px">🚀</div>
+      <h3 id="readyTitle">Siap Mulai?</h3>
+      <p id="readySub">Tekan tombol di bawah untuk mulai hitungan Ready... Go!</p>
+      <button class="btn" style="width:100%;font-size:16px" onclick="startCountdown()">🚀 Ready, Go!</button>
+      <button class="btn sec" style="width:100%;margin-top:8px" onclick="closeReady()">Batal</button>
+    </div>
+    <div id="readyRun" class="hidden">
+      <div style="font-size:16px;font-weight:800;color:var(--muted)" id="readyText">READY...</div>
+      <div class="countdown-num" id="readyNum">3</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GRID -->
+<div class="modal-bg hidden" id="modalGrid">
+  <div class="modal">
+    <h3 style="margin-top:0">Pilih Nomor Soal</h3>
+    <div class="num-grid" id="gridWrap"></div>
+    <button class="btn sec" style="width:100%" onclick="closeGrid()">Tutup</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let soundOn=true, audioCtx=null;
+function ensureAudio(){
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+}
+function beep(freq=660,dur=0.12,vol=0.15){
+  if(!soundOn) return;
+  try{
+    ensureAudio();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type='sine'; o.frequency.value=freq; g.gain.value=vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function speak(text,lang='id-ID'){
+  if(!soundOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=lang; u.rate=0.95;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  $('btnSound').textContent=soundOn?'🔊':'🔇';
+}
+
+/* ===== PARSER SUARA ANGKA BAHASA INDONESIA ===== */
+function parseIndoNumber(raw){
+  if(!raw) return null;
+  let t = raw.toLowerCase().replace(/[^a-z0-9\s]/g,' ').trim();
+  // Jika browser sudah mengirim digit langsung (mis. "97")
+  const digits = t.match(/\d+/);
+  if(digits) return Number(digits[0]);
+
+  const map = {
+    'nol':0,'kosong':0,'satu':1,'se':1,'dua':2,'tiga':3,'empat':4,
+    'lima':5,'enam':6,'nam':6,'tujuh':7,'delapan':8,'lapan':8,'sembilan':9,
+    'sepuluh':10,'sebelas':11
+  };
+  const words = t.split(/\s+/);
+  // Cek langsung 1 kata
+  if(words.length===1 && map[words[0]]!==undefined) return map[words[0]];
+
+  let total = 0, current = 0, found = false;
+  for(const w of words){
+    if(map[w]!==undefined){
+      current += map[w]; found = true;
+    } else if(w === 'belas'){
+      current = (current === 0 ? 1 : current) + 10; found = true;
+    } else if(w === 'puluh'){
+      current = (current === 0 ? 1 : current) * 10;
+      total += current; current = 0; found = true;
+    } else if(w === 'ratus'){
+      current = (current === 0 ? 1 : current) * 100;
+      total += current; current = 0; found = true;
+    } else if(w === 'seratus'){
+      total += 100; found = true;
+    }
+  }
+  if(!found) return null;
+  return total + current;
+}
+
+/* ===== WEB SPEECH RECOGNITION (INPUT SUARA) ===== */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let voiceActive = false;
+
+function initRecognition(){
+  if(!SpeechRec) return false;
+  if(recognition) return true;
+  recognition = new SpeechRec();
+  recognition.lang = 'id-ID';
+  recognition.continuous = true;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (event)=>{
+    if(locked) return;
+    const res = event.results[event.results.length - 1];
+    if(!res || !res.isFinal) return;
+    const transcript = res[0].transcript.trim();
+    const num = parseIndoNumber(transcript);
+    if(num !== null && !Number.isNaN(num)){
+      $('micStatus').textContent = `Terdengar: "${transcript}" → ${num}`;
+      inputBuf = String(num);
+      $('answerBox').textContent = inputBuf;
+      submitAnswer();
+    } else {
+      $('micStatus').textContent = `Kurang jelas: "${transcript}"`;
+    }
+  };
+  recognition.onerror = (e)=>{
+    if(e.error === 'not-allowed'){
+      voiceActive = false;
+      updateMicUI('Izin mikrofon ditolak');
+    } else if(e.error !== 'no-speech'){
+      $('micStatus').textContent = 'Coba ucapkan lagi...';
+    }
+  };
+  recognition.onend = ()=>{
+    if(voiceActive && !$('screen-play').classList.contains('hidden')){
+      try{ recognition.start(); }catch(e){}
+    }
+  };
+  return true;
+}
+
+function updateMicUI(statusText){
+  const btn = $('btnMic');
+  btn.classList.toggle('listening', voiceActive);
+  btn.textContent = voiceActive ? '🎙️ Mendengarkan...' : '🎙️ Aktifkan Suara';
+  if(statusText) $('micStatus').textContent = statusText;
+}
+
+function toggleVoice(){
+  if(!SpeechRec){
+    updateMicUI('Browser belum mendukung suara');
+    alert('Fitur input suara membutuhkan browser Google Chrome / Safari terbaru dan koneksi internet.');
+    return;
+  }
+  initRecognition();
+  if(voiceActive){
+    stopVoice();
+  } else {
+    voiceActive = true;
+    try{ recognition.start(); }catch(e){}
+    updateMicUI('Sebutkan angkanya!');
+  }
+}
+
+function stopVoice(){
+  voiceActive = false;
+  if(recognition){
+    try{ recognition.stop(); }catch(e){}
+  }
+  updateMicUI('Suara nonaktif');
+}
+
+/* ===== DATA SOAL ===== */
+const SET2_RAW = [
+  [2,-2,2],[4,5,-9],[1,1,1],[2,2,5],[2,1,1],[3,1,5],[6,-6,1],[1,2,1],[8,-6,1],[7,-6,2],
+  [4,5,-6,1],[5,4,-7,1],[2,2,5,-9],[2,2,-3,1],[5,4,-8,1],[3,1,-2,2],[5,-5,2,1],[8,-3,-5,1],[7,-6,5,1],[1,1,2,5],
+  [1,8,-7,-2,5],[9,-8,1,1,5],[7,-6,1,1,1],[8,-7,5,1,1],[2,2,5,-7,2],[8,-3,-5,1,3],[7,-2,1,2,-3],[8,-7,1,2,5],[9,-8,1,1,5],[7,-6,5,1,2],
+  [1,20,6],[8,1,10],[7,-6,55],[1,20,2],[7,2,10],[7,11,-8],[6,2,11],[99,-4,-5],[80,8,-3],[11,5,2],
+  [76,-5,-11,3],[87,-2,-50,2],[11,2,50,1],[23,-3,20,1],[30,3,1,-24],[76,-1,-5,22],[24,-4,-20,1],[33,-3,10,2],[55,2,-7,11],[88,-3,-50,2],
+  [87,-2,-50,2],[99,-5,-40,5],[12,2,20,5],[87,-7,-30,2],[87,-5,-50,2],[99,-24,-5,2],[88,-3,-50,2],[12,5,-5,10],[76,-6,11,-1],[98,-3,-45,2],
+  [2,1,10,-3,24],[7,1,11,-9,12],[8,1,-4,23,-8],[98,-3,-40,2,1],[56,-1,-50,2,2],[12,-2,22,2,50],[67,-2,-10,-5,23],[99,-5,-52,1,5],[56,-1,-50,2,11],[42,-20,2,5,-9],
+  [71,1,2,-21,5],[98,-3,-45,2,2],[77,-22,2,-5,1],[65,-5,-10,2,2],[89,-5,-30,5,-8],[21,2,20,-3,-20],[46,-5,-21,2,5],[7,-2,-5,10,1],[65,-5,-10,1,5],[29,-4,-5,-20,1]
+];
+
+const SET3_RAW = [
+  [2,-2,2],[2,6,1],[2,1,1],[2,2,5],[5,-5,3],[6,-5,-1],[2,2,5],[7,-6,1],[2,2,-3],[6,-1,1],
+  [4,5,-6,1],[9,-8,-1,2],[1,1,2,5],[8,-6,2,5],[2,1,-3,1],[2,2,5,-6],[3,-3,2,1],[1,2,1,5],[7,-6,-1,2],[9,-4,-5,3],
+  [1,8,-7,-2,5],[7,-6,1,1,5],[1,1,2,5,-6],[2,2,5,-9,2],[4,-2,2,5,-8],[1,1,2,5,-6],[2,5,5,-9,1],[7,-6,2,1,5],[8,-5,-3,2,1],[8,-3,-5,3,1],
+  [1,20,6],[2,20,2],[4,-2,30],[1,1,20],[8,-7,87],[9,-5,20],[5,2,11],[6,-5,22],[7,-7,34],[90,9,-4],
+  [76,-5,-11,3],[66,-11,-5,2],[2,2,5,10],[45,-5,-20,2],[99,-4,-50,2],[11,1,2,5],[76,-6,-20,2],[88,-3,-50,2],[1,2,50,-3],[2,2,55,-9],
+  [21,1,2,25],[77,-2,-50,2],[23,-3,25,2],[99,-4,-40,2],[12,5,-7,55],[99,-6,-3,1],[23,1,20,5],[99,-5,-40,5],[98,-3,45,1],[2,5,-2,10],
+  [2,1,10,-3,24],[3,1,25,-8,22],[4,-3,10,2,1],[5,2,-6,10,2],[4,-3,25,-6,22],[88,-33,-5,2,5],[99,-5,-40,5,-8],[12,2,5,-8,11],[34,-2,-30,2,5],[87,-2,-30,2,2],
+  [1,2,20,5,-8],[9,-5,20,5,-7],[21,2,5,-3,20],[12,2,5,-9,11],[43,-2,-20,6,1],[44,-22,6,-3,-10],[88,-3,-50,2,2],[99,-4,-50,2,2],[12,2,5,-8,2],[77,-2,-50,2,22]
+];
+
+const MANIK3_RAW = [
+  {n:1, beads:9, ops:[-5]}, {n:2, beads:1, ops:[22,-1]}, {n:3, beads:10, ops:[-10]},
+  {n:4, beads:2, ops:[7]}, {n:5, beads:16, ops:[31,-6]}, {n:6, beads:12, ops:[-2,64]},
+  {n:7, beads:2, ops:[7]}, {n:8, beads:40, ops:[9,50]}, {n:9, beads:8, ops:[-5]},
+  {n:10, beads:26, ops:[-26,8]}, {n:11, beads:2, ops:[11,5]}, {n:12, beads:9, ops:[-1]},
+  {n:13, beads:7, ops:[-7]}, {n:14, beads:1, ops:[8]}, {n:15, beads:6, ops:[-6,1]},
+  {n:51, beads:17, ops:[51,6]},
+  {n:52, beads:10, ops:[5]},
+  {n:53, beads:21, ops:[35,-5]},
+  {n:54, beads:15, ops:[31,3]},
+  {n:55, beads:7, ops:[2]}
+];
+
+/* ===== SVG SEMPOA ===== */
+function renderFlashCardSVG(num){
+  const tens = Math.floor(num / 10);
+  const ones = num % 10;
+  function rodSVG(x, val){
+    const heavenActive = val >= 5;
+    const earthActive = val % 5;
+    let s = `<line x1="${x}" y1="12" x2="${x}" y2="188" stroke="#111" stroke-width="2.5"/>`;
+    const hy = heavenActive ? 46 : 26;
+    const hFill = heavenActive ? '#111' : '#fff';
+    const hLine = heavenActive ? '#fff' : '#111';
+    s += `<polygon points="${x},${hy-11} ${x+22},${hy} ${x},${hy+11} ${x-22},${hy}" fill="${hFill}" stroke="#111" stroke-width="2"/>`;
+    s += `<line x1="${x-20}" y1="${hy}" x2="${x+20}" y2="${hy}" stroke="${hLine}" stroke-width="2"/>`;
+    for(let i=0;i<4;i++){
+      const active = i < earthActive;
+      const ey = active ? (72 + i*23) : (109 + i*23);
+      const fill = active ? '#111' : '#fff';
+      const mid = active ? '#fff' : '#111';
+      s += `<polygon points="${x},${ey-11} ${x+22},${ey} ${x},${ey+11} ${x-22},${ey}" fill="${fill}" stroke="#111" stroke-width="2"/>`;
+      s += `<line x1="${x-20}" y1="${ey}" x2="${x+20}" y2="${ey}" stroke="${mid}" stroke-width="2"/>`;
+    }
+    return s;
+  }
+  return `
+  <div class="flash-card-wrap">
+    <div class="flash-card">
+      <div class="flash-card-top">KARTU SEMPOA</div>
+      <svg width="160" height="200" viewBox="0 0 160 200" aria-label="Kartu Sempoa">
+        <line x1="20" y1="12" x2="140" y2="12" stroke="#111" stroke-width="3"/>
+        <line x1="20" y1="59" x2="140" y2="59" stroke="#111" stroke-width="3.5"/>
+        <line x1="20" y1="188" x2="140" y2="188" stroke="#111" stroke-width="3"/>
+        ${rodSVG(54, tens)}
+        ${rodSVG(106, ones)}
+      </svg>
+    </div>
+  </div>`;
+}
+
+function renderManikSVG(num){
+  const tens = Math.floor(num / 10);
+  const ones = num % 10;
+  function rod(x, val){
+    const hA = val >= 5;
+    const eA = val % 5;
+    let s = `<line x1="${x}" y1="10" x2="${x}" y2="140" stroke="#222" stroke-width="2.2"/>`;
+    const hy = hA ? 34 : 20;
+    s += `<ellipse cx="${x}" cy="${hy}" rx="15" ry="7.5" fill="${hA?'#65a30d':'#d9f99d'}" stroke="#365314" stroke-width="1.5"/>`;
+    for(let i=0;i<4;i++){
+      const active = i < eA;
+      const ey = active ? (54 + i*16) : (82 + i*16);
+      if(!active && i===3) continue;
+      s += `<ellipse cx="${x}" cy="${ey}" rx="15" ry="7.5" fill="${active?'#65a30d':'#e5e7eb'}" stroke="${active?'#365314':'#9ca3af'}" stroke-width="1.5"/>`;
+    }
+    return s;
+  }
+  return `<svg class="manik-svg" width="130" height="150" viewBox="0 0 130 150">
+    <line x1="15" y1="44" x2="115" y2="44" stroke="#222" stroke-width="3.5"/>
+    ${rod(42, tens)}
+    ${rod(88, ones)}
+  </svg>`;
+}
+
+/* ===== STATE ===== */
+let currentPack = '';
+let questions = [];
+let answers = [];
+let attempts = [];
+let curIdx = 0;
+let inputBuf = '';
+let timerInt = null;
+let elapsedSec = 0;
+let isCountdown = false;
+let targetSec = 300;
+let locked = false;
+let reviewFilter = 'all';
+
+function fmtTime(s){
+  s = Math.max(0, Math.floor(s));
+  const m = String(Math.floor(s/60)).padStart(2,'0');
+  const sec = String(s%60).padStart(2,'0');
+  return `${m}:${sec}`;
+}
+
+function updateTimerModeUI(){
+  const cd = $('chkCountdown').checked;
+  $('timerModeLabel').textContent = cd ? '⏳ Timer Hitung Mundur' : '⏱️ Timer Maju (Stopwatch)';
+  $('timerModeSub').textContent = cd ? 'Simulasi lomba 5 menit (3 menit utk Manik).' : 'Catat berapa lama selesai tanpa tekanan waktu.';
+}
+
+function loadRecords(){
+  ['flash99','set2','set3','manik3'].forEach(k=>{
+    const v = localStorage.getItem('rec_'+k);
+    const el = $('rec-'+k);
+    if(el) el.textContent = v ? `⏱️ Rekor: ${v}` : '⏱️ Rekor: belum ada';
+  });
+}
+loadRecords();
+
+function buildQuestions(pack){
+  if(pack === 'flash99'){
+    const arr = Array.from({length:99},(_,i)=>i+1);
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr.map((v,i)=>({type:'flash', num:i+1, val:v, ans:v, part:'Kartu 1–99 (Acak)'}));
+  }
+  if(pack === 'set2' || pack === 'set3'){
+    const raw = pack==='set2' ? SET2_RAW : SET3_RAW;
+    const partNames = ['Bagian 1 (1d/3-4b)','Bagian 2 (1d/5b, 1-2d/3b)','Bagian 3 (1-2d/4b)','Bagian 4 (1-2d/5b)'];
+    return raw.map((ops,i)=>({
+      type:'num', num:i+1, ops, ans:ops.reduce((a,b)=>a+b,0), part:partNames[Math.floor(i/20)]
+    }));
+  }
+  if(pack === 'manik3'){
+    return MANIK3_RAW.map(item=>({
+      type:'manik', num:item.n, beads:item.beads, ops:item.ops,
+      ans:item.beads + item.ops.reduce((a,b)=>a+b,0), part:'Manik Bergambar'
+    }));
+  }
+  return [];
+}
+
+function prepareStart(pack){
+  currentPack = pack;
+  const titles = {
+    flash99:'Baca Cepat 1–99',
+    set2:'Paket 1 — SET 2',
+    set3:'Paket 2 — SET 3 Angka',
+    manik3:'Paket 3 — Manik Bergambar'
+  };
+  $('readyTitle').textContent = titles[pack];
+  $('readySub').textContent = pack==='flash99'
+    ? '99 kartu acak • Bisa pakai SUARA 🎙️ atau Numpad • Auto-lanjut kalau benar!'
+    : 'Tekan tombol untuk mulai hitungan Ready, Go!';
+  $('readyPre').classList.remove('hidden');
+  $('readyRun').classList.add('hidden');
+  $('modalReady').classList.remove('hidden');
+}
+function closeReady(){
+  $('modalReady').classList.add('hidden');
+}
+
+function startCountdown(){
+  ensureAudio();
+  $('readyPre').classList.add('hidden');
+  $('readyRun').classList.remove('hidden');
+  const steps = [
+    {t:'READY...', n:'3', f:520, s:'Ready'},
+    {t:'READY...', n:'2', f:580, s:''},
+    {t:'READY...', n:'1', f:640, s:''},
+    {t:'GO!', n:'🚀', f:880, s:'Go!'}
+  ];
+  let i = 0;
+  function run(){
+    const st = steps[i];
+    $('readyText').textContent = st.t;
+    $('readyNum').textContent = st.n;
+    beep(st.f, i===3?0.25:0.12, 0.2);
+    if(st.s) speak(st.s, 'en-US');
+    i++;
+    if(i < steps.length){
+      setTimeout(run, 700);
+    } else {
+      setTimeout(()=>{
+        $('modalReady').classList.add('hidden');
+        beginQuiz();
+      }, 450);
+    }
+  }
+  run();
+}
+
+function beginQuiz(){
+  questions = buildQuestions(currentPack);
+  answers = new Array(questions.length).fill(null);
+  attempts = new Array(questions.length).fill(0);
+  curIdx = 0;
+  inputBuf = '';
+  locked = false;
+  elapsedSec = 0;
+  isCountdown = (currentPack !== 'flash99') && $('chkCountdown').checked;
+  targetSec = (currentPack === 'manik3') ? 180 : 300;
+
+  document.body.classList.add('play-lock');
+  $('screen-home').classList.add('hidden');
+  $('screen-result').classList.add('hidden');
+  $('screen-play').classList.remove('hidden');
+  $('packLabel').textContent = currentPack==='flash99' ? '🃏 Baca Cepat 1–99' : currentPack==='set2' ? 'SET 2' : currentPack==='set3' ? 'SET 3 Angka' : 'SET 3 Manik';
+  $('flashHint').classList.toggle('hidden', currentPack!=='flash99');
+  $('btnNavGrid').classList.toggle('hidden', currentPack==='flash99');
+  $('navRow').classList.toggle('hidden', currentPack==='flash99');
+  $('flashActionRow').classList.toggle('hidden', currentPack!=='flash99');
+
+  renderQuestion();
+  clearInterval(timerInt);
+  updateTimerDisplay();
+  timerInt = setInterval(()=>{
+    elapsedSec++;
+    updateTimerDisplay();
+    if(isCountdown && elapsedSec >= targetSec){
+      finishQuiz();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(){
+  const val = isCountdown ? (targetSec - elapsedSec) : elapsedSec;
+  $('timerDisplay').textContent = fmtTime(val);
+  $('timerDisplay').classList.toggle('warn', isCountdown && val <= 30);
+}
+
+function setFlashHint(text, cls=''){
+  const h = $('flashHint');
+  h.textContent = text;
+  h.className = 'flash-hint' + (cls ? ' ' + cls : '');
+}
+
+function renderQuestion(){
+  const q = questions[curIdx];
+  $('qBadge').textContent = `No. ${q.num} / ${questions.length}`;
+  $('partLabel').textContent = q.part;
+  $('progBar').style.width = `${((curIdx)/questions.length)*100}%`;
+  const box = $('answerBox');
+  box.className = 'answer-box';
+  inputBuf = answers[curIdx] !== null ? String(answers[curIdx]) : '';
+  box.textContent = inputBuf || '_';
+
+  if(currentPack === 'flash99'){
+    const used = attempts[curIdx];
+    setFlashHint(used === 0 ? 'Kesempatan 1/2 • Sebut / ketik angka!' : 'Kesempatan ke-2 (terakhir)!', used === 0 ? '' : 'warn');
+  }
+
+  const vis = $('qVisual');
+  if(q.type === 'flash'){
+    vis.innerHTML = renderFlashCardSVG(q.val);
+  } else if(q.type === 'num'){
+    vis.innerHTML = `<div class="num-col">${q.ops.map(v=>`<span class="${v<0?'op-neg':''}">${v}</span>`).join('')}</div>`;
+  } else if(q.type === 'manik'){
+    vis.innerHTML = `${renderManikSVG(q.beads)}<div class="num-col" style="font-size:22px">${q.ops.map(v=>`<span class="${v<0?'op-neg':''}">${v>0?'+'+v:v}</span>`).join('')}</div>`;
+  }
+}
+
+function advanceFlashCorrect(val){
+  attempts[curIdx]++;
+  answers[curIdx] = val;
+  locked = true;
+  const box = $('answerBox');
+  box.className = 'answer-box ok';
+  setFlashHint('Benar! Lanjut 🚀', 'ok');
+  beep(780, 0.08, 0.14);
+  setTimeout(()=>{
+    locked = false;
+    if(curIdx < questions.length - 1){
+      curIdx++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 180);
+}
+
+function pressKey(k){
+  if(locked) return;
+  if(inputBuf.length >= 4) return;
+  inputBuf += k;
+  $('answerBox').textContent = inputBuf;
+  $('answerBox').className = 'answer-box';
+  beep(500, 0.04, 0.08);
+
+  if(currentPack === 'flash99'){
+    const val = Number(inputBuf);
+    const q = questions[curIdx];
+    if(val === q.ans && inputBuf === String(q.ans)){
+      advanceFlashCorrect(val);
+    }
+  }
+}
+
+function pressDel(){
+  if(locked) return;
+  if(inputBuf.length === 0) return;
+  inputBuf = inputBuf.slice(0,-1);
+  $('answerBox').textContent = inputBuf || '_';
+  $('answerBox').className = 'answer-box';
+  beep(360, 0.04, 0.06);
+}
+
+function submitAnswer(){
+  if(locked || inputBuf === '') return;
+  const val = Number(inputBuf);
+  const q = questions[curIdx];
+  const correct = val === q.ans;
+
+  if(currentPack === 'flash99'){
+    if(correct){
+      advanceFlashCorrect(val);
+      return;
+    }
+    attempts[curIdx]++;
+    const box = $('answerBox');
+    if(attempts[curIdx] === 1){
+      box.className = 'answer-box warn';
+      setFlashHint('Belum tepat! Kesempatan ke-2, silakan coba lagi.', 'warn');
+      beep(280, 0.12, 0.14);
+      locked = true;
+      setTimeout(()=>{
+        locked = false;
+        inputBuf = '';
+        box.textContent = '_';
+        box.className = 'answer-box';
+      }, 650);
+    } else {
+      answers[curIdx] = val;
+      locked = true;
+      box.className = 'answer-box bad';
+      setFlashHint(`Jawaban yang benar: ${q.ans}`, 'bad');
+      beep(200, 0.18, 0.15);
+      setTimeout(()=>{
+        locked = false;
+        if(curIdx < questions.length - 1){
+          curIdx++;
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      }, 900);
+    }
+    return;
+  }
+
+  answers[curIdx] = val;
+  beep(660, 0.06, 0.1);
+  if(curIdx < questions.length - 1){
+    curIdx++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function moveQ(delta){
+  if(locked) return;
+  if(inputBuf !== '') answers[curIdx] = Number(inputBuf);
+  const next = curIdx + delta;
+  if(next >= 0 && next < questions.length){
+    curIdx = next;
+    renderQuestion();
+  }
+}
+
+function openGrid(){
+  const w = $('gridWrap');
+  w.innerHTML = '';
+  questions.forEach((q,i)=>{
+    const b = document.createElement('button');
+    b.className = 'n-dot' + (answers[i]!==null?' done':'') + (i===curIdx?' cur':'');
+    b.textContent = q.num;
+    b.onclick = ()=>{ curIdx=i; renderQuestion(); closeGrid(); };
+    w.appendChild(b);
+  });
+  $('modalGrid').classList.remove('hidden');
+}
+function closeGrid(){ $('modalGrid').classList.add('hidden'); }
+
+function setReviewFilter(f){
+  reviewFilter = f;
+  ['all','ok','bad'].forEach(k=>{
+    $('flt-'+k).classList.toggle('active', k===f);
+  });
+  renderReviewList();
+}
+
+function renderReviewList(){
+  const list = $('reviewList');
+  list.innerHTML = '';
+  let countShown = 0;
+  questions.forEach((q,i)=>{
+    const isOk = answers[i] === q.ans;
+    if(reviewFilter === 'ok' && !isOk) return;
+    if(reviewFilter === 'bad' && isOk) return;
+    countShown++;
+    const row = document.createElement('div');
+    row.className = 'rev-item ' + (isOk ? 'ok' : 'bad');
+    const attText = (q.type === 'flash' && attempts[i] > 1) ? `<span class="rev-meta">${isOk ? 'Benar di percobaan ke-2' : '2x percobaan belum tepat'}</span>` : '';
+    row.innerHTML = `<div><b>No. ${q.num}</b> ${q.type==='flash'?'(Kartu '+q.val+')':''}${attText}</div><span>${answers[i]??'-'} ${isOk?'✓':'→ <b>'+q.ans+'</b>'}</span>`;
+    list.appendChild(row);
+  });
+  if(countShown === 0){
+    list.innerHTML = `<div style="text-align:center;color:var(--muted);padding:14px;font-size:13px">Tidak ada data pada filter ini.</div>`;
+  }
+}
+
+function finishQuiz(){
+  clearInterval(timerInt);
+  stopVoice();
+  document.body.classList.remove('play-lock');
+  if(inputBuf !== '' && answers[curIdx] === null) answers[curIdx] = Number(inputBuf);
+
+  let ok = 0;
+  questions.forEach((q,i)=>{
+    if(answers[i] === q.ans) ok++;
+  });
+
+  const totalTimeStr = fmtTime(elapsedSec);
+  $('resScore').textContent = `${ok} / ${questions.length}`;
+  $('resTime').textContent = totalTimeStr;
+  $('resOk').textContent = ok;
+  $('resBad').textContent = questions.length - ok;
+  $('resTitle').textContent = ok === questions.length ? 'Sempurna, Ibrahim! 🎉' : 'Hebat, Terus Latihan!';
+
+  reviewFilter = 'all';
+  ['all','ok','bad'].forEach(k=>$('flt-'+k).classList.toggle('active', k==='all'));
+  renderReviewList();
+
+  localStorage.setItem('rec_'+currentPack, totalTimeStr);
+  loadRecords();
+
+  $('screen-play').classList.add('hidden');
+  $('screen-result').classList.remove('hidden');
+  beep(880, 0.2, 0.18);
+  speak('Hebat, latihan selesai!');
+}
+
+function confirmExit(){
+  if(confirm('Keluar ke menu utama? Progres sesi ini tidak disimpan.')){
+    clearInterval(timerInt);
+    stopVoice();
+    goHome();
+  }
+}
+function goHome(){
+  clearInterval(timerInt);
+  stopVoice();
+  document.body.classList.remove('play-lock');
+  $('screen-play').classList.add('hidden');
+  $('screen-result').classList.add('hidden');
+  $('screen-home').classList.remove('hidden');
+}
+
+document.addEventListener('keydown', e=>{
+  if($('screen-play').classList.contains('hidden')) return;
+  if(e.key>='0' && e.key<='9') pressKey(e.key);
+  else if(e.key==='Backspace') pressDel();
+  else if(e.key==='Enter') submitAnswer();
+});
+</script>
+</body>
+</html>
