@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#176b55">
-<title>Dino Sempoa — 3 Paket + Baca Cepat 1-99 (Suara Cepat v5)</title>
+<title>Dino Sempoa — 3 Paket + Baca Cepat 1-99 (Suara Cepat v6)</title>
 <style>
 :root{
   --green:#176b55;--green-dark:#0e4f3e;--mint:#dff6e9;--mint-soft:#effaf4;
@@ -407,12 +407,16 @@ function initRecognition(){
   recognition.maxAlternatives = 1;
 
   let lastAcceptedAt = 0;
+  let ignoreUntilIndex = 0;
   recognition.onresult = (event)=>{
     if(locked) return;
     const now = Date.now();
-    if(now - lastAcceptedAt < 450) return; // Cegah sisa suara kartu sebelumnya
+    if(now - lastAcceptedAt < 600) return; // Cegah gema / sisa suku kata
 
-    const res = event.results[event.results.length - 1];
+    const idx = event.results.length - 1;
+    if(idx < ignoreUntilIndex) return; // Abaikan sisa hasil dari kartu sebelumnya
+
+    const res = event.results[idx];
     if(!res) return;
     const transcript = res[0].transcript.trim();
     const num = parseIndoNumber(transcript);
@@ -423,9 +427,10 @@ function initRecognition(){
       inputBuf = String(num);
       $('answerBox').textContent = inputBuf;
 
-      // INSTANT MATCH: Jika sudah cocok di interim, langsung lanjut tanpa tunggu isFinal!
+      // INSTANT MATCH: Jika sudah cocok di interim, langsung lanjut & buang buffer
       if(currentPack === 'flash99' && num === q.ans){
         lastAcceptedAt = now;
+        ignoreUntilIndex = event.results.length;
         advanceFlashCorrect(num);
         return;
       }
@@ -433,6 +438,7 @@ function initRecognition(){
       // Jika bukan instant match, tunggu hasil final baru cek salah / kesempatan ke-2
       if(res.isFinal){
         lastAcceptedAt = now;
+        ignoreUntilIndex = event.results.length;
         submitAnswer();
       }
     } else if(res.isFinal){
@@ -448,6 +454,7 @@ function initRecognition(){
     }
   };
   recognition.onend = ()=>{
+    ignoreUntilIndex = 0;
     if(voiceActive && !$('screen-play').classList.contains('hidden')){
       try{ recognition.start(); }catch(e){}
     }
